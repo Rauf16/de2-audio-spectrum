@@ -1,14 +1,14 @@
-# test_mode1.py – Rezim 1 Spektrum: 8 pasem v dB, peak hold (testovaci signal)
+# test_mode1.py – Rezim 1 Spektrum: 8 pasem v dB, peak hold
 #
-# Na Pico: nahrat spectrum.py a lib/sh1106.py, spustit tento soubor.
-# Na PC (Thonny, lokalni Python): bez OLED, jen vypise urovne a overi vysledky.
+# Na Pico: nahrat spectrum.py, display.py, matrix.py (+ audio_input.py)
+#          a lib/sh1106.py, spustit tento soubor.
+# Na PC (Thonny, lokalni Python): bez hardwaru, jen vypise urovne a overi je.
 import math
 import random
 import time
 
 try:
     from machine import I2C, Pin
-    from sh1106 import SH1106_I2C
     ON_PICO = True
 except ImportError:                       # PC: spectrum.py je o slozku vys
     import sys
@@ -18,17 +18,15 @@ except ImportError:                       # PC: spectrum.py je o slozku vys
 from spectrum import Spectrum, LABELS, CENTERS
 
 USE_MATRIX = False   # True = kreslit i na RGB matici WS2812B (GP15)
+USE_ADC = False      # True = skutecny zvuk z jacku misto testovaciho signalu
+SERPENTINE = False   # matice zapojena "hadem" (overit tests/test_matrix.py)
 
 RATE = 40000         # vzorkovaci frekvence
 N = 1024             # pocet vzorku v jednom bloku
 MID = 32768          # stred ADC (klidove napeti 1,65 V)
 DB_MIN = -40         # prazdny sloupec
 DB_MAX = 0           # plny sloupec
-BAR_X = 76           # kde na displeji zacina sloupec (px)
-BAR_W = 128 - BAR_X  # maximalni delka sloupce = 52 px
 PEAK_DECAY_FRAMES = 10   # peak hold klesne o 1 radek za 10 snimku
-BRIGHT = 20          # jas matice 0-255 (setri proud)
-SERPENTINE = True    # matice zapojena "hadem" (kazdy druhy radek obracene)
 
 
 # ---------- Testovaci signal (pozdeji nahradi ADC) ----------
@@ -52,33 +50,15 @@ SCENES += [
 ]
 
 
-# ---------- OLED ----------
-def draw_oled(oled, levels):
-    """8 radku: frekvence, uroven v dB a sloupec (stejne jako OledView)."""
-    oled.fill(0)
-    for i in range(8):
-        y = i * 8
-        db = levels[i]
-        oled.text(f"{LABELS[i]:>3} {db:>3}dB", 0, y)
-        length = (db - DB_MIN) * BAR_W // (DB_MAX - DB_MIN)
-        oled.fill_rect(BAR_X, y + 1, length, 6, 1)
-    oled.show()
-
-
-# ---------- RGB matice WS2812B ----------
-if ON_PICO and USE_MATRIX:
-    from neopixel import NeoPixel
-    np = NeoPixel(Pin(15), 64)
-
-
+# ---------- Peak hold (stejne jako main.py) ----------
 def to_height(db):
-    """dB -> vyska sloupce 0-8 (stejne jako main.py)."""
+    """dB -> vyska sloupce 0-8."""
     db = max(DB_MIN, min(DB_MAX, db))
     return (db - DB_MIN) * 8 // (DB_MAX - DB_MIN)
 
 
 def update_peaks(peaks, heights, frame):
-    """Peak hold: drzi maximum, kazdych PEAK_DECAY_FRAMES snimku klesne o 1."""
+    """Drzi maximum, kazdych PEAK_DECAY_FRAMES snimku klesne o 1 radek."""
     for i in range(8):
         if heights[i] >= peaks[i]:
             peaks[i] = heights[i]
@@ -86,34 +66,7 @@ def update_peaks(peaks, heights, frame):
             peaks[i] -= 1
 
 
-def pixel(x, y):
-    """Sloupec x 0-7 zleva, radek y 0-7 zespodu -> index LED."""
-    row = 7 - y                      # data zacinaji vlevo nahore
-    if SERPENTINE and row % 2:
-        x = 7 - x
-    return row * 8 + x
-
-
-def row_color(y):
-    """Spodni 4 radky zelene, 2 zlute, horni 2 cervene."""
-    if y < 4:
-        return (0, BRIGHT, 0)
-    if y < 6:
-        return (BRIGHT, BRIGHT, 0)
-    return (BRIGHT, 0, 0)
-
-
-def draw_matrix(heights, peaks):
-    np.fill((0, 0, 0))
-    for x in range(8):
-        for y in range(heights[x]):
-            np[pixel(x, y)] = row_color(y)
-        if peaks[x] > heights[x]:    # tecka peak hold nad sloupcem
-            np[pixel(x, peaks[x] - 1)] = (BRIGHT, BRIGHT, BRIGHT)
-    np.write()
-
-
-# ---------- Hlavni program ----------
+# ---------- PC: kontrola vypoctu ----------
 def run_pc():
     """Bez hardwaru: zkontroluje, ze je nejsilnejsi spravne pasmo."""
     spectrum = Spectrum(RATE, N, DB_MIN, DB_MAX)
@@ -130,41 +83,56 @@ def run_pc():
         print("OK   " if good else "CHYBA", tones,
               " ".join(f"{LABELS[i]}:{levels[i]:6.1f}" for i in range(8)))
     print("Vse v poradku." if ok else "Nektere scenare nesedi!")
+    return ok
+
+
+# ---------- Pico: OLED (+ matice) ----------
+def blocks():
+    """Zdroj bloku: skutecny ADC, nebo scenare po 2 s."""
+    if USE_ADC:
+        from audio_input import AudioInput
+        audio = AudioInput(26, N, RATE)
+        while True:
+            yield "ADC", audio.read_block()
+    while True:
+        for tones, _ in SCENES:
+            end = time.ticks_add(time.ticks_ms(), 2000)
+            while time.ticks_diff(end, time.ticks_ms()) > 0:
+                yield tones, fake_samples(tones)
 
 
 def main():
+    from display import OledView
     i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=400_000)
     if 0x3C not in i2c.scan():
         print("OLED nenalezen - zkontroluj zapojeni SDA/SCL/3V3/GND")
         return
-    oled = SH1106_I2C(i2c)
+    oled = OledView(i2c)
+    mx = None
+    if USE_MATRIX:
+        from matrix import Matrix
+        mx = Matrix(15, serpentine=SERPENTINE)
     spectrum = Spectrum(RATE, N, DB_MIN, DB_MAX)
     peaks = [0] * 8
     frame = 0
 
     print("Test Rezimu 1 bezi, Ctrl+C = konec")
     try:
-        while True:
-            for tones, _ in SCENES:
-                end = time.ticks_add(time.ticks_ms(), 2000)   # 2 s na scenar
-                while time.ticks_diff(end, time.ticks_ms()) > 0:
-                    samples = fake_samples(tones)
-                    start = time.ticks_ms()
-                    levels = spectrum.bands(samples)
-                    ms = time.ticks_diff(time.ticks_ms(), start)
-                    print(tones, levels, f"({ms} ms)")
-                    draw_oled(oled, levels)
-                    if USE_MATRIX:
-                        heights = [to_height(db) for db in levels]
-                        frame += 1
-                        update_peaks(peaks, heights, frame)
-                        draw_matrix(heights, peaks)
+        for name, samples in blocks():
+            start = time.ticks_ms()
+            levels = spectrum.bands(samples)
+            ms = time.ticks_diff(time.ticks_ms(), start)
+            print(name, levels, f"({ms} ms)")
+            oled.show_spectrum(levels)
+            if mx:
+                heights = [to_height(db) for db in levels]
+                frame += 1
+                update_peaks(peaks, heights, frame)
+                mx.bars(heights, peaks)
     except KeyboardInterrupt:
-        oled.fill(0)
-        oled.show()
-        if USE_MATRIX:
-            np.fill((0, 0, 0))
-            np.write()
+        oled.clear()
+        if mx:
+            mx.clear()
         print("Konec testu.")
 
 

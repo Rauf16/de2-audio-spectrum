@@ -184,8 +184,8 @@ de2-audio-spectrum/
 ├── tests/
 │   ├── test_oled.py      OLED – Mode 1 layout
 │   ├── test_mode2.py     OLED – Mode 2 layout
-│   ├── test_matrix.py    RGB matrix (TBD)
-│   ├── test_adc.py       audio input (TBD)
+│   ├── test_matrix.py    RGB matrix
+│   ├── test_adc.py       audio input
 │   └── test_button.py    button (TBD)
 └── docs/
     ├── block_diagram.png
@@ -195,7 +195,7 @@ de2-audio-spectrum/
 ## Classes / API (draft)
 
 ### `AudioInput` – audio_input.py
-- `AudioInput(pin=26, n=256)` – ADC input on GP26
+- `AudioInput(pin=26, n=1024, rate=40000)` – ADC input on GP26, DMA double buffer
 - `read_block()` → list of n samples (0–65535)
 
 ### `Spectrum` – spectrum.py
