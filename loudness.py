@@ -11,11 +11,12 @@
 import math
 
 try:
-    import micropython
-    native = micropython.native      # rychlejsi kod na Pico
+    import micropython               # @micropython.native = rychlejsi kod
 except ImportError:                  # na PC (testy) dekorator nic nedela
-    def native(f):
-        return f
+    class micropython:
+        @staticmethod
+        def native(f):
+            return f
 
 try:
     from time import ticks_ms, ticks_diff
@@ -36,7 +37,7 @@ CLIP_HOLD_MS = 1000   # jak dlouho po prebuzeni zustane CLIP
 DB_FLOOR = -90.0      # vysledek pro uplne ticho
 
 
-@native
+@micropython.native
 def _stats(samples, lo, hi):
     """Vrati (soucet ctvercu, nejvetsi odchylka, pocet vzorku na hranici).
 

@@ -4,13 +4,18 @@
 # funguje i pro tony s vyssimi harmonickymi (kytara, hlas), kde FFT
 # s rozlisenim 40 Hz na ladeni nestaci.
 import math
+from array import array
 
 try:
-    import micropython
-    native = micropython.native      # rychlejsi kod na Pico
+    import micropython               # @micropython.viper = strojovy kod
 except ImportError:                  # na PC (testy) dekorator nic nedela
-    def native(f):
-        return f
+    class micropython:
+        @staticmethod
+        def viper(f):
+            return f
+
+    def ptr32(a):
+        return a
 
 NOTES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 A4 = 440.0          # ladici ton A4 v Hz
@@ -25,16 +30,23 @@ def freq_to_note(freq):
     return NOTES[midi % 12] + str(midi // 12 - 1), (n - k) * 100
 
 
-@native
-def _diff(x, w, lag_max):
-    """Rozdilova funkce d(tau) = soucet (x[j] - x[j+tau])^2 pres okno w."""
-    d = [0] * (lag_max + 1)
+@micropython.viper
+def _diff_v(x, d, w: int, lag_max: int):
+    """Vnitrni smycka v 32bit cislech: |e| <= 2046 (10 bit), w <= 512."""
+    px = ptr32(x)
+    pd = ptr32(d)
     for tau in range(1, lag_max + 1):
         s = 0
         for j in range(w):
-            e = x[j] - x[j + tau]
+            e = px[j] - px[j + tau]
             s += e * e
-        d[tau] = s
+        pd[tau] = s
+
+
+def _diff(x, w, lag_max):
+    """Rozdilova funkce d(tau) = soucet (x[j] - x[j+tau])^2 pres okno w."""
+    d = array("i", bytes(4 * (lag_max + 1)))
+    _diff_v(array("i", x), d, w, lag_max)
     return d
 
 

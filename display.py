@@ -26,9 +26,21 @@ def blink_on():
     return (time.ticks_ms() // BLINK_MS) % 2 == 0
 
 
+class _NoOled:
+    """Nahrada, kdyz OLED neodpovida: vsechno kresleni se ignoruje."""
+    def __getattr__(self, name):
+        return lambda *args: None
+
+
 class OledView:
     def __init__(self, i2c):
-        self.oled = SH1106_I2C(i2c)
+        try:
+            self.oled = SH1106_I2C(i2c)
+            self.ok = True
+        except OSError as e:          # OLED neni pripojeny -> bez displeje
+            print("OLED nenalezen (%s) - zkontroluj SDA/SCL/3V3/GND" % e)
+            self.oled = _NoOled()
+            self.ok = False
 
     # ---------- Rezim 1: Spektrum ----------
     def show_spectrum(self, levels):
