@@ -1,121 +1,133 @@
-# test_mode2.py – Rezim 2 Hlasitost: RMS, peak, CLIP (testovaci signal)
-from machine import I2C, Pin, SPI
-from sh1106 import SH1106_I2C
+# test_mode2.py – Rezim 2 Hlasitost: RMS, peak, CLIP
+#
+# Na Pico: nahrat loudness.py, display.py, matrix.py (+ audio_input.py)
+#          a lib/sh1106.py, spustit tento soubor.
+# Na PC (Thonny, lokalni Python): bez hardwaru, jen vypise hodnoty a overi je.
 import math
 import time
 
-USE_MATRIX = False   # True = kreslit i na LED matici MAX7219
+try:
+    from machine import I2C, Pin
+    ON_PICO = True
+except ImportError:                       # PC: loudness.py je o slozku vys
+    import sys
+    sys.path.insert(0, __file__.rsplit("tests", 1)[0])
+    ON_PICO = False
 
-N = 256              # pocet vzorku v jednom bloku
+from loudness import Loudness
+
+USE_MATRIX = False   # True = kreslit i na RGB matici WS2812B (GP15)
+USE_ADC = False      # True = skutecny zvuk z jacku misto testovaciho signalu
+SERPENTINE = False   # matice zapojena "hadem" (overit tests/test_matrix.py)
+
+RATE = 40000         # vzorkovaci frekvence
+N = 1024             # pocet vzorku v jednom bloku
 MID = 32768          # stred ADC (klidove napeti 1,65 V)
-FULL = 32768         # plny rozsah = 0 dBFS
-DB_MIN = -48         # nejtissi zobrazena uroven
-CLIP_LIMIT = 65000   # vzorek nad 65000 nebo pod 535 = CLIP
-
-
-# ---------- Vypocet hlasitosti ----------
-def measure(samples):
-    """Vrati (rms_db, peak_db, clip) pro blok vzorku 0-65535."""
-    total = 0
-    peak = 0
-    clip = False
-    for s in samples:
-        x = s - MID                    # odecist stred -> signal kolem nuly
-        total += x * x
-        if abs(x) > peak:
-            peak = abs(x)
-        if s >= CLIP_LIMIT or s <= 65535 - CLIP_LIMIT:
-            clip = True
-    rms = math.sqrt(total / len(samples))
-    rms_db = 20 * math.log10(max(rms, 1) / FULL)
-    peak_db = 20 * math.log10(max(peak, 1) / FULL)
-    return rms_db, peak_db, clip
 
 
 # ---------- Testovaci signal (pozdeji nahradi ADC) ----------
-def fake_samples(amp):
-    """Sinusovka s amplitudou amp (1.0 = plny rozsah)."""
+def fake_samples(amp, freq=1250, offset=0):
+    """Sinusovka s amplitudou amp (1.0 = plny rozsah), orezana jako ADC."""
     out = []
     for k in range(N):
-        s = int(MID + amp * 32767 * math.sin(2 * math.pi * k / 32))
-        out.append(max(0, min(65535, s)))   # orez jako skutecny ADC
+        v = MID + offset + amp * 32767 * math.sin(2 * math.pi * freq * k / RATE)
+        out.append(max(0, min(65535, int(v))))
     return out
 
 
-# ---------- OLED ----------
-def draw_oled(oled, rms_db, peak_db, clip, blink):
-    oled.fill(0)
-    oled.text("Hlasitost", 0, 0)
-    oled.text(f"RMS :{rms_db:6.1f} dBFS", 0, 16)
-    oled.text(f"Peak:{peak_db:6.1f} dBFS", 0, 28)
-    # sloupec RMS pres celou sirku
-    length = int((max(rms_db, DB_MIN) - DB_MIN) * 128 / -DB_MIN)
-    oled.rect(0, 40, 128, 8, 1)
-    oled.fill_rect(0, 40, min(length, 128), 8, 1)
-    # blikajici varovani CLIP
-    if clip and blink:
-        oled.fill_rect(40, 52, 48, 12, 1)
-        oled.text("CLIP", 48, 54, 0)    # cerny text na bilem
-    oled.show()
+# ---------- PC: kontrola vypoctu ----------
+def check(name, got, want, tol=0.3):
+    good = abs(got - want) <= tol
+    print("OK   " if good else "CHYBA", f"{name}: {got:6.1f} (ma byt {want:6.1f})")
+    return good
 
 
-# ---------- LED matice MAX7219 ----------
-if USE_MATRIX:
-    spi = SPI(0, baudrate=1_000_000, sck=Pin(18), mosi=Pin(19))
-    cs = Pin(17, Pin.OUT, value=1)
+def run_pc():
+    loud = Loudness()
+    ok = True
+    for amp in (0.5, 0.1, 0.01):
+        rms, peak, clip = loud.measure(fake_samples(amp))
+        want = 20 * math.log10(amp)        # sinus: RMS = peak (AES17)
+        ok &= check(f"sinus {amp}  RMS ", rms, want)
+        ok &= check(f"sinus {amp}  peak", peak, want)
+        ok &= not clip
+    # posunuty stred (bias neni presne 1,65 V) nesmi nic zmenit
+    rms, _, _ = loud.measure(fake_samples(0.1, offset=1500))
+    ok &= check("sinus 0.1, stred +1500", rms, -20.0)
+    # ticho
+    rms, peak, clip = loud.measure([MID] * N)
+    ok &= check("ticho RMS ", rms, -90.0)
+    ok &= not clip
+    # prebuzeni -> CLIP, a CLIP se drzi i v dalsim tichem bloku
+    _, peak, clip = loud.measure(fake_samples(1.3))
+    ok &= check("prebuzeni peak", peak, 0.0)
+    print("OK   " if clip else "CHYBA", "prebuzeni CLIP:", clip)
+    ok &= clip
+    _, _, clip = loud.measure(fake_samples(0.1))
+    print("OK   " if clip else "CHYBA", "CLIP drzen po prebuzeni:", clip)
+    ok &= clip
+    loud.reset()
+    _, _, clip = loud.measure(fake_samples(0.1))
+    print("OK   " if not clip else "CHYBA", "po resetu bez CLIP:", clip)
+    ok &= not clip
+    print("Vse v poradku." if ok else "Nektere kontroly nesedi!")
+    return ok
 
 
-def mx_write(register, value):
-    cs.value(0)
-    spi.write(bytes([register, value]))
-    cs.value(1)
-
-
-def mx_init():
-    for reg, val in ((0x0F, 0), (0x09, 0), (0x0B, 7), (0x0A, 2), (0x0C, 1)):
-        mx_write(reg, val)
-
-
-def draw_matrix(rms_db, clip, blink):
-    """VU metr pres celou matici, pri CLIP blika horni radek."""
-    h = int((max(rms_db, DB_MIN) - DB_MIN) * 8 / -DB_MIN)   # 0-8 radku
-    for row in range(8):
-        value = 0xFF if row < h else 0x00
-        if row == 7 and clip:
-            value = 0xFF if blink else 0x00
-        mx_write(row + 1, value)
-
-
-# ---------- Hlavni program ----------
-def main():
-    i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=400_000)
-    oled = SH1106_I2C(i2c)
-    if USE_MATRIX:
-        mx_init()
-
+# ---------- Pico: OLED (+ matice) ----------
+def blocks():
+    """Zdroj bloku: skutecny ADC, nebo sinus, ktery pomalu sili az do CLIP."""
+    if USE_ADC:
+        from audio_input import AudioInput
+        audio = AudioInput(26, N, RATE)
+        while True:
+            yield audio.read_block()
     amp = 0.01
-    blink = False
+    while True:
+        yield fake_samples(amp)
+        amp *= 1.05
+        if amp > 1.3:
+            amp = 0.01                     # a znovu od zacatku
+
+
+def main():
+    from display import OledView
+    i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=400_000)
+    if 0x3C not in i2c.scan():
+        print("OLED nenalezen - zkontroluj zapojeni SDA/SCL/3V3/GND")
+        return
+    oled = OledView(i2c)
+    mx = None
+    if USE_MATRIX:
+        from matrix import Matrix
+        mx = Matrix(15, serpentine=SERPENTINE)
+    loud = Loudness()
+    peak_max = -99.0                       # nejvyssi peak (jako main.py)
+
     print("Test Rezimu 2 bezi, Ctrl+C = konec")
     try:
-        while True:
-            samples = fake_samples(amp)
-            rms_db, peak_db, clip = measure(samples)
-            blink = not blink
-            draw_oled(oled, rms_db, peak_db, clip, blink)
-            if USE_MATRIX:
-                draw_matrix(rms_db, clip, blink)
-            amp *= 1.1                  # signal pomalu sili
-            if amp > 1.3:
-                amp = 0.01              # a znovu od zacatku
-            time.sleep(0.15)
+        for samples in blocks():
+            start = time.ticks_ms()
+            rms_db, peak_db, clip = loud.measure(samples)
+            ms = time.ticks_diff(time.ticks_ms(), start)
+            peak_max = max(peak_max, peak_db)
+            print(f"RMS {rms_db:6.1f}  peak {peak_db:6.1f}  max {peak_max:6.1f}"
+                  f"  {'CLIP' if clip else '    '}  ({ms} ms)")
+            oled.show_loudness(rms_db, peak_max, clip)
+            if mx:
+                mx.vu(rms_db, clip)
+            if peak_db < -40:              # novy nabeh -> vynulovat maximum
+                peak_max = peak_db
+            time.sleep_ms(50)
     except KeyboardInterrupt:
-        oled.fill(0)
-        oled.show()
-        if USE_MATRIX:
-            for row in range(1, 9):
-                mx_write(row, 0)
+        oled.clear()
+        if mx:
+            mx.clear()
         print("Konec testu.")
 
 
 if __name__ == "__main__":
-    main()
+    if ON_PICO:
+        main()
+    else:
+        run_pc()
