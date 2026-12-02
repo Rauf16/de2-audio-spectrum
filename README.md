@@ -63,26 +63,7 @@ and which musical note is playing.
 - OLED display SH1106 128×64, I2C
 <img width="347" height="347" alt="OLED display SH1106" src="https://github.com/user-attachments/assets/26414cce-aebc-4082-8466-b7432d8be895" />
 
-### Bill of materials
 
-| Part | Qty | Datasheet / docs | Status |
-| --- | --- | --- | --- |
-| Raspberry Pi Pico W (RP2040) | 1 | [Pico W](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf), [RP2040](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) | have |
-| DFRobot Gravity Expansion Board for Pico (DFR0848) | 1 | [wiki](https://wiki.dfrobot.com/DFR0848) | have |
-| OLED display SH1106 128×64, I2C | 1 | [SH1106](https://www.crystalfontz.com/controllers/SinoWealth/SH1106) | have |
-| Breadboard, jumper wires, USB cable | – | – | have |
-| AUX cable 3.5 mm jack–jack | 1 | – | have |
-| RGB LED matrix 8×8 WS2812B | 1 | [WS2812B](https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf) | to get |
-| 3.5 mm jack to terminal block adapter | 1 | – | to get |
-| Push button | 1 | – | to get |
-| Resistor 10 kΩ | 2 | – | to get |
-| Resistor 100 kΩ | 2 | – | to get |
-| Resistor 1 kΩ | 1 | – | to get |
-| Resistor 330 Ω | 1 | – | to get |
-| Capacitor 1 µF | 1 | – | to get |
-| Capacitor 10 nF | 1 | – | to get |
-| Capacitor 1000 µF / 10 V | 1 | – | to get |
-| Level shifter 74AHCT125 (optional) | 1 | [SN74AHCT125](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) | only if the matrix does not respond reliably |
 
 ## Block diagram
 
