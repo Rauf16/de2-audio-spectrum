@@ -116,10 +116,6 @@ flowchart TB
   PWR -->|VBUS 5 V<br/>+ 1000 µF| RGB
 ```
 
-## Wiring diagram
-
-<img width="1288" height="937" alt="image" src="https://github.com/user-attachments/assets/1d5f9372-4638-4e3f-9531-ff165b8520f0" />
-
 ## Schematic (KiCad)
 
 KiCad 10 project in [`hardware/`](hardware/), PDF: [`audio-analyzer-schematic.pdf`](hardware/audio-analyzer-schematic.pdf).
