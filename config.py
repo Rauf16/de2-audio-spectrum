@@ -14,7 +14,7 @@ BLOCK = 1024             # vzorku v jednom bloku (25,6 ms)
 
 # Tlacitko
 BUTTON_POLL_MS = 10
-BUTTON_DEBOUNCE_MS = 50
+BUTTON_DEBOUNCE_MS = 20      # stisk; uvolneni a pauza po nem resi button.py
 BUTTON_LONG_MS = 1000
 
 # Displeje
@@ -22,3 +22,4 @@ DISPLAY_PERIOD_MS = 50   # ~20 fps
 DB_MIN = -40             # Rezim 1: prazdny sloupec
 DB_MAX = 0               # Rezim 1: plny sloupec
 PEAK_DECAY_FRAMES = 10   # Rezim 1: peak hold klesne o 1 radek za 10 snimku
+GAIN_DB = 10             # Rezim 1: zesileni spektra v dB (vic = citlivejsi)

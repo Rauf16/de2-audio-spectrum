@@ -23,13 +23,15 @@ lock = _thread.allocate_lock()
 mode = SPECTRUM
 result = None        # (rezim, data) z posledniho bloku
 seq = 0              # cislo vysledku, roste s kazdym novym blokem
+msg = None           # text k vypsani; print() smi volat jen jadro 0,
+                     # print z jadra 1 muze zaseknout USB konzoli
 
 
 # ---------- Jadro 0: zvuk a vypocty ----------
 def audio_loop():
-    global result, seq
+    global result, seq, msg
     audio = AudioInput(config.ADC_PIN, config.BLOCK)
-    spectrum = Spectrum()
+    spectrum = Spectrum(offset=config.GAIN_DB)
     loudness = Loudness()
     tuner = Tuner(config.SAMPLE_RATE)
 
@@ -45,6 +47,9 @@ def audio_loop():
         with lock:
             result = (m, data)
             seq += 1
+            text, msg = msg, None
+        if text:
+            print(text)
 
 
 # ---------- Jadro 1: tlacitko a displeje ----------
@@ -55,7 +60,7 @@ def to_height(db):
 
 
 def ui_loop():
-    global mode
+    global mode, msg
     i2c = I2C(0, sda=Pin(config.OLED_SDA), scl=Pin(config.OLED_SCL),
               freq=config.I2C_FREQ)
     oled = OledView(i2c)
@@ -75,12 +80,13 @@ def ui_loop():
         if event == SHORT:
             with lock:
                 mode = (mode + 1) % 3
+                msg = "Rezim: " + MODE_NAMES[mode]
             mx.clear()
-            print("Rezim:", MODE_NAMES[mode])
         elif event == LONG:
             peaks = [0] * 8
             peak_max = -99.0
-            print("Reset maxima a peak hold")
+            with lock:
+                msg = "Reset maxima a peak hold"
 
         # --- displeje ~20 fps, jen kdyz je novy vysledek pro aktualni rezim ---
         now = time.ticks_ms()
