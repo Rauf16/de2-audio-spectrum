@@ -230,7 +230,3 @@ Tests for Modes 1 and 2 use generated test data, not real audio yet.
 | Jaroslav Kapaňa | Mode 3 Tuner + main.py, button, mode switching |
 | All | README, poster, video, testing |
 
-## Open questions
-- Is an amplifier needed? Not for now, decide after testing the audio input.
-- Is the 74AHCT125 level shifter needed? Only if the matrix does not respond reliably with 3.3 V data.
-- OLED in Mode 1: 8 bands (as in the mode description) or detailed 32-band spectrum (as in the block diagram)?
