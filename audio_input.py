@@ -1,4 +1,5 @@
-# audio_input.py – cteni ADC0 (GP26) rychlosti 40 kHz pres DMA do dvou bufferu
+# audio_input.py – cteni ADC (GP26 jack / GP27 mikrofon) rychlosti 40 kHz
+# pres DMA do dvou bufferu
 #
 # ADC bezi sam (rezim START_MANY) a kazdy vzorek posle do FIFO. DMA z FIFO
 # kopiruje vzorky do bufferu bez zateze procesoru. Zatimco program zpracovava
@@ -24,24 +25,28 @@ class AudioInput:
         """pin = GP26-28 (ADC0-2), n = vzorku v bloku, rate = vzorku za s."""
         self.n = n
         self.rate = rate
-        ADC(Pin(pin))                    # nastavi pin jako analogovy vstup
-        channel = pin - 26
-
         self.bufs = (array("H", bytes(2 * n)), array("H", bytes(2 * n)))
         self.cur = 0                     # do ktereho bufferu prave pise DMA
-
-        # ADC: 1 vzorek za (DIV + 1) taktu 48 MHz -> 48 MHz / 1200 = 40 kHz
-        mem32[ADC_CS] = 0                # zastavit, nez ho nastavime
-        mem32[ADC_DIV] = (ADC_CLOCK // rate - 1) << 8
-        # FIFO: EN (bit 0), DREQ_EN (bit 3), THRESH = 1 (bity 24-27)
-        mem32[ADC_FCS] = 1 | (1 << 3) | (1 << 24)
-        # CS: EN (bit 0), START_MANY (bit 3), AINSEL = kanal (bity 12-14)
-        mem32[ADC_CS] = 1 | (1 << 3) | (channel << 12)
-
         self.dma = rp2.DMA()
         # 16bit slova, cte se stale stejna adresa FIFO, zapis do bufferu
         self.ctrl = self.dma.pack_ctrl(size=1, inc_read=False, inc_write=True,
                                        treq_sel=DREQ_ADC)
+        self.pin = None
+        self.select(pin)
+
+    def select(self, pin):
+        """Prepnout vstup za behu (napr. 26 = jack, 27 = mikrofon).
+        Dalsi read_block() uz vrati jen vzorky z noveho vstupu."""
+        self.dma.active(0)               # rozpracovany blok zahodit
+        ADC(Pin(pin))                    # nastavi pin jako analogovy vstup
+        self.pin = pin
+        # ADC: 1 vzorek za (DIV + 1) taktu 48 MHz -> 48 MHz / 1200 = 40 kHz
+        mem32[ADC_CS] = 0                # zastavit, nez ho nastavime
+        mem32[ADC_DIV] = (ADC_CLOCK // self.rate - 1) << 8
+        # FIFO: EN (bit 0), DREQ_EN (bit 3), THRESH = 1 (bity 24-27)
+        mem32[ADC_FCS] = 1 | (1 << 3) | (1 << 24)
+        # CS: EN (bit 0), START_MANY (bit 3), AINSEL = kanal (bity 12-14)
+        mem32[ADC_CS] = 1 | (1 << 3) | ((pin - 26) << 12)
         self._start(self.cur)
 
     def _start(self, i):

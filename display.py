@@ -2,6 +2,7 @@
 #   show_spectrum – Rezim 1: 8 pasem, frekvence, uroven v dB a sloupec
 #   show_loudness – Rezim 2: RMS, peak, blikajici CLIP
 #   show_tuner    – Rezim 3: nota, frekvence, centy, sipka
+#   show_message  – kratka hlaska (napr. prepnuti vstupu)
 import time
 from sh1106 import SH1106_I2C
 
@@ -95,6 +96,15 @@ class OledView:
         o.vline(64, 52, 12, 1)
         x = 64 + int(max(-50, min(50, cents)) * 60 / 50)
         o.fill_rect(x - 2, 54, 5, 9, 1)
+        o.show()
+
+    # ---------- Hlaska pres celou obrazovku ----------
+    def show_message(self, title, text):
+        o = self.oled
+        o.fill(0)
+        o.rect(0, 0, 128, 64, 1)
+        o.text(title, (128 - 8 * len(title)) // 2, 16)
+        o.text(text, (128 - 8 * len(text)) // 2, 36)
         o.show()
 
     def clear(self):
