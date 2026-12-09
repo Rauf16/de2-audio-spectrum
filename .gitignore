@@ -1,0 +1,6 @@
+__pycache__/
+# KiCad: lokalni historie, zamky a nastaveni okna
+hardware/.history/
+hardware/*.lck
+hardware/*.kicad_prl
+hardware/*-backups/
