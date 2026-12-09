@@ -314,10 +314,10 @@ de2-audio-spectrum/
 | --- | --- | --- | --- |
 | OLED SH1106 128×64 – Mode 1 layout (spectrum) | I2C0, GP4/GP5 | `tests/test_oled.py` | works |
 | OLED SH1106 128×64 – Mode 2 layout (loudness) | I2C0, GP4/GP5 | `tests/test_mode2.py` | works |
-| RGB LED matrix 8×8 WS2812B | GP15 | `tests/test_matrix.py` | not tested yet |
-| Audio input (jack + analog front-end) | ADC0, GP26 | `tests/test_adc.py` | not tested yet |
+| RGB LED matrix 8×8 WS2812B | GP15 | `tests/test_matrix.py` | works |
+| Audio input (jack + analog front-end) | ADC0, GP26 | `tests/test_adc.py` | works |
 | Microphone MAX9814 | ADC1, GP27 | measured on the Pico | works – with Gain floating (60 dB) the output clipped at 0 V, with Gain to Vdd (40 dB) 0.42–2.13 V, RMS −10 to −20 dBFS |
-| Button (mode select) | GPIO, GP14 | `tests/test_button.py` | not tested yet |
+| Button (mode select) | GPIO, GP14 | `tests/test_button.py` | works |
 
 Tests for Modes 1 and 2 use generated test data, not real audio yet.
 
