@@ -11,6 +11,551 @@
 		(comment 1 "DE2 team project - Raspberry Pi Pico W audio spectrum analyzer")
 	)
 	(lib_symbols
+		(symbol "Amplifier_Audio:MAX9814"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -20.32 13.97 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "MAX9814"
+				(at 11.43 13.97 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_DFN_QFN:DFN-14-1EP_3x3mm_P0.4mm_EP1.78x2.35mm"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX9814.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Microphone Amplifier with AGC and Low-Noise Microphone Bias, TDFN-14"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "audio microphone amplifier"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*DFN*EP*3x3mm*P0.4mm*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MAX9814_0_0"
+				(rectangle
+					(start -11.43 5.08)
+					(end -3.81 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -11.43 3.81) (xy -13.97 3.81) (xy -13.97 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -11.43 -2.54) (xy -13.97 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -8.89 2.54) (xy -8.89 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 -2.54) (xy -11.43 1.27) (xy -11.43 -6.35) (xy -5.08 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -2.54 5.08)
+					(end 5.08 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 -2.54) (xy -5.08 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 -2.54) (xy 6.35 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 -2.54) (xy -2.54 1.27) (xy -2.54 -6.35) (xy 3.81 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 12.7 -2.54) (xy 6.35 1.27) (xy 6.35 -6.35) (xy 12.7 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(text "LNA"
+					(at -8.89 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(text "LN ref"
+					(at -7.62 3.81 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(text "VGA"
+					(at 0 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(text "AGC"
+					(at 1.27 3.81 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(text "Gain"
+					(at 8.89 -2.54 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(symbol "MAX9814_0_1"
+				(rectangle
+					(start -20.32 12.7)
+					(end 20.32 -12.7)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "MAX9814_1_1"
+				(pin input line
+					(at -22.86 10.16 0)
+					(length 2.54)
+					(name "CT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 15.24 270)
+					(length 2.54)
+					(name "~{SHDN}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -10.16 0)
+					(length 2.54)
+					(name "CG"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -15.24 90)
+					(length 2.54)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 15.24 270)
+					(length 2.54)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 22.86 -2.54 180)
+					(length 2.54)
+					(name "MICOUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -15.24 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -22.86 -2.54 0)
+					(length 2.54)
+					(name "MICIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -22.86 7.62 0)
+					(length 2.54)
+					(name "A/R"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -22.86 -5.08 0)
+					(length 2.54)
+					(name "GAIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -15.24 90)
+					(length 2.54)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -7.62 0)
+					(length 2.54)
+					(name "BIAS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at -22.86 0 0)
+					(length 2.54)
+					(name "MICBIAS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -22.86 5.08 0)
+					(length 2.54)
+					(name "TH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -15.24 90)
+					(length 2.54)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector_Audio:AudioJack3"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -2647,8 +3192,8 @@
 		(uuid "03040580-66f7-4a26-bbc3-01cb2e4ef5bd")
 	)
 	(no_connect
-		(at 168.91 127)
-		(uuid "141cf1fb-d780-4443-936e-e8bccbd171b7")
+		(at 127 59.69)
+		(uuid "0fb113b0-39e8-4e5f-9f71-6f77487e5850")
 	)
 	(no_connect
 		(at 123.19 116.84)
@@ -2663,12 +3208,24 @@
 		(uuid "35b90158-cc09-4a89-8e91-b52467e9ccf5")
 	)
 	(no_connect
+		(at 127 41.91)
+		(uuid "3ab8e7e4-6ebc-49d4-9a80-b3c543b563a3")
+	)
+	(no_connect
+		(at 127 44.45)
+		(uuid "4941082c-03fa-4d8b-8ff7-aa1d4069a4bc")
+	)
+	(no_connect
 		(at 123.19 114.3)
 		(uuid "4c900709-6a07-4898-95f0-daccb65fac24")
 	)
 	(no_connect
 		(at 123.19 127)
 		(uuid "51780231-8dcf-4050-8b54-cc294582e97e")
+	)
+	(no_connect
+		(at 109.22 67.31)
+		(uuid "59a3db2f-d935-41ab-bd75-19243bc4e77b")
 	)
 	(no_connect
 		(at 168.91 111.76)
@@ -2679,8 +3236,20 @@
 		(uuid "6264b1bc-a35d-43aa-9eb0-d53ebf64d75c")
 	)
 	(no_connect
+		(at 127 52.07)
+		(uuid "6bfead5e-6b2d-4799-b6a2-4130a593dfff")
+	)
+	(no_connect
+		(at 127 49.53)
+		(uuid "701220d2-933b-4e6b-b65e-9ce10a79af4e")
+	)
+	(no_connect
 		(at 123.19 99.06)
 		(uuid "802138d1-dd8e-49a9-9dba-69e9e67bc729")
+	)
+	(no_connect
+		(at 127 57.15)
+		(uuid "8a7e45f6-4b6d-4405-a373-c1157d3b4e01")
 	)
 	(no_connect
 		(at 123.19 96.52)
@@ -2707,8 +3276,16 @@
 		(uuid "a620cd2b-3426-44b5-9592-48a9c553838b")
 	)
 	(no_connect
+		(at 127 62.23)
+		(uuid "a8c90c8a-3c0b-4b0f-990b-3c13968d18f2")
+	)
+	(no_connect
 		(at 123.19 124.46)
 		(uuid "a905e447-3e40-432a-899b-da3a326d48af")
+	)
+	(no_connect
+		(at 127 46.99)
+		(uuid "b57a5e1b-9a78-4cae-ba39-43e00237a0c0")
 	)
 	(no_connect
 		(at 123.19 121.92)
@@ -3198,6 +3775,26 @@
 		)
 		(uuid "10100a80-d028-4cdb-b34b-162a3a52e3c7")
 	)
+	(label "GND"
+		(at 104.14 36.83 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "29369b11-866a-4e4c-8a20-03031bb962be")
+	)
+	(label "MIC"
+		(at 81.28 49.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "34061010-2420-45bf-b3c7-9c5a5315b0b1")
+	)
 	(label "MIX"
 		(at 186.69 88.9 90)
 		(effects
@@ -3228,6 +3825,16 @@
 		)
 		(uuid "5071c96b-6b79-4769-aeed-75a3ad6672a6")
 	)
+	(label "MIC"
+		(at 168.91 127 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "51e405f1-46a5-4a97-ae0d-acbda64e9604")
+	)
 	(label "+3V3"
 		(at 154.94 72.39 0)
 		(effects
@@ -3257,6 +3864,16 @@
 			(justify left bottom)
 		)
 		(uuid "68d40f87-6867-4fb6-80a6-25319006698c")
+	)
+	(label "+3V3"
+		(at 104.14 67.31 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7933e8bd-ae27-4e93-8022-74437637128c")
 	)
 	(label "VBUS"
 		(at 118.11 72.39 0)
@@ -5001,6 +5618,127 @@
 			(project "audio-analyzer"
 				(path "/3070a347-7c95-4cbf-8bbe-865de6b3bc1e"
 					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Amplifier_Audio:MAX9814")
+		(at 104.14 52.07 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e47269c9-56fb-427f-bee5-4b1e96f36ffd")
+		(property "Reference" "U1"
+			(at 107.2581 34.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "MAX9814"
+			(at 107.2581 36.83 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Package_DFN_QFN:DFN-14-1EP_3x3mm_P0.4mm_EP1.78x2.35mm"
+			(at 104.14 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://datasheets.maximintegrated.com/en/ds/MAX9814.pdf"
+			(at 104.14 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Microphone Amplifier with AGC and Low-Noise Microphone Bias, TDFN-14"
+			(at 104.14 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "5"
+			(uuid "ab412b72-0db6-49a2-9485-e8da054a1cde")
+		)
+		(pin "4"
+			(uuid "6d5a5b1c-4aff-4d4a-8e35-fb93a1b67271")
+		)
+		(pin "1"
+			(uuid "caa78f33-700e-4dfd-af8a-c9b41bab4384")
+		)
+		(pin "7"
+			(uuid "ea13962b-0a4c-4c54-b4ad-c43f50f7b78b")
+		)
+		(pin "6"
+			(uuid "a66700d5-0be7-496a-af11-382269ac942d")
+		)
+		(pin "9"
+			(uuid "9fc23272-dbbc-45d9-b7b9-17800d1eef9d")
+		)
+		(pin "2"
+			(uuid "baad0d77-896b-4136-9d18-2561ec4341ec")
+		)
+		(pin "8"
+			(uuid "88d51c9d-cb98-46e4-bcc7-1b825ff25043")
+		)
+		(pin "3"
+			(uuid "54395f2d-3959-4ced-b1fd-80e7f5d30c69")
+		)
+		(pin "10"
+			(uuid "c1562b7e-13e9-4b8d-97ed-fe28de69f5de")
+		)
+		(pin "11"
+			(uuid "d89e03e7-4cab-437a-86f8-e1778de564d9")
+		)
+		(pin "13"
+			(uuid "e3e1e9ea-775b-42f4-8ad1-7be3b4d34680")
+		)
+		(pin "14"
+			(uuid "bfb1a0af-f27c-4631-a62f-67da0006694a")
+		)
+		(pin "15"
+			(uuid "e2bc2acc-f92b-43ca-bd70-d71cf1f82251")
+		)
+		(pin "12"
+			(uuid "aca616ac-7a6d-47c0-95dd-f07e6bee6081")
+		)
+		(instances
+			(project "audio-analyzer"
+				(path "/3070a347-7c95-4cbf-8bbe-865de6b3bc1e"
+					(reference "U1")
 					(unit 1)
 				)
 			)
